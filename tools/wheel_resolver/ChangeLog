@@ -1,3 +1,7 @@
+Version 2.1.1
+-------------
+    * Select the wheel that best matches the interpreter/ABI/platform tags instead of the alphabetically first URL
+
 Version 2.1.0
 -------------
     * Upgrade distlib to 0.4.3 (#309)

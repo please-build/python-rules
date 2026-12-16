@@ -38,7 +38,7 @@ click_log.basic_config(_LOGGER)
 )
 @click.option(
     "--interpreter",
-    default={t.interpreter for t in tags.sys_tags()},
+    default=list(dict.fromkeys(t.interpreter for t in tags.sys_tags())),
     multiple=True,
     metavar="INTERPRETER",
     show_default=True,
@@ -47,14 +47,14 @@ click_log.basic_config(_LOGGER)
 @click.option(
     "--platform",
     # Must cast to list so click knows we want multiple default values.
-    default={t.platform for t in tags.sys_tags()},
+    default=list(dict.fromkeys(t.platform for t in tags.sys_tags())),
     metavar="PLATFORM",
     multiple=True,
     help="The platform identifier, for example linux_x86_64 or linux_i686",
 )
 @click.option(
     "--abi",
-    default={t.abi for t in tags.sys_tags()},
+    default=list(dict.fromkeys(t.abi for t in tags.sys_tags())),
     metavar="ABI",
     show_default=True,
     multiple=True,
@@ -104,8 +104,8 @@ def main(
                 for i in interpreter
                 for x in tags.generic_tags(
                     interpreter=i,
-                    abis=set(abi),
-                    platforms=set(platform).union({"any"}),
+                    abis=list(dict.fromkeys(abi)),
+                    platforms=list(dict.fromkeys((*platform, "any"))),
                 )
             ],
             locator=locator,
