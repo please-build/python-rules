@@ -95,19 +95,14 @@ def main(
 
     locator = distlib.locators.SimpleScrapingLocator(url="https://pypi.org/simple")
     locator.wheel_tags = list(itertools.product(interpreter, abi, platform))
+
+    wheel_tags = _ordered_tags(interpreter, abi, platform)
+
     try:
         u = wheel.url(
             package_name=package_name,
             package_version=package_version,
-            tags=[
-                str(x)
-                for i in interpreter
-                for x in tags.generic_tags(
-                    interpreter=i,
-                    abis=list(dict.fromkeys(abi)),
-                    platforms=list(dict.fromkeys((*platform, "any"))),
-                )
-            ],
+            tags=wheel_tags,
             locator=locator,
             prereleases=prereleases,
         )
@@ -120,3 +115,38 @@ def main(
     if not output.download(package_name, package_version, pypi_url, output_name):
         _LOGGER.error("could not download %s-%s", package_name, package_version)
         sys.exit(1)
+
+
+def _ordered_tags(
+    interpreters: typing.Iterable[str],
+    abis: typing.Iterable[str],
+    platforms: typing.Iterable[str],
+) -> typing.List[str]:
+    """Return wheel tags ordered from most to least specific.
+
+    As with packaging.tags.generic_tags, the "none" ABI is added as the least
+    specific ABI if it is not already in abis, so pure-Python wheels match.
+
+    Tags are ordered by, in decreasing importance:
+      1. platform: the given platforms, in order, then "any".
+      2. ABI, in the order given, with "none" last unless given explicitly.
+      3. interpreter, in the order given.
+
+    This means a wheel for a specific platform and ABI built for an older
+    interpreter (e.g. cp313-abi3-manylinux_2_17_x86_64) is preferred over a less
+    specific wheel for a newer interpreter (e.g. cp314-none-any).
+
+    Duplicates are removed, keeping the first occurrence.
+    """
+    # Materialise the inputs so that generators can be iterated repeatedly.
+    interpreters, abis = list(interpreters), list(abis)
+    if "none" not in abis:
+        abis.append("none")
+    return list(
+        dict.fromkeys(
+            str(tags.Tag(i, a, p))
+            for p in (*platforms, "any")
+            for a in abis
+            for i in interpreters
+        )
+    )
