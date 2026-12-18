@@ -52,6 +52,16 @@ _freebsd_python_sqlite_ports_packages = {
     "3.14": "python314-3.14.11",
 }
 
+# The Python packages above are linked against this version of expat (see their dependencies in the Ports index), which
+# may be newer than the one installed on the host - bundle it alongside the interpreter so pyexpat can always load.
+_freebsd_expat_package = "expat-2.10.0_1"
+
+if CONFIG.OS == "freebsd":
+    remote_file(
+        name = "_freebsd_expat_pkg",
+        url = f"https://pkg.freebsd.org/FreeBSD:14:amd64/quarterly/All/{_freebsd_expat_package}.pkg",
+    )
+
 for minor in ["3.11", "3.12", "3.13", "3.14"]:
     if CONFIG.OS == "freebsd":
         minorint = int(minor.rpartition(".")[2])
@@ -74,6 +84,7 @@ for minor in ["3.11", "3.12", "3.13", "3.14"]:
             srcs = {
                 "python": [python_pkg],
                 "python_sqlite3": [python_sqlite3_pkg],
+                "expat": [":_freebsd_expat_pkg"],
                 "setuptools": ["//third_party/python:setuptools"] if minorint < 12 else [],
                 "wheel": ["//third_party/python:wheel"] if minorint < 12 else [],
                 "pip": ["//third_party/python:pip"],
@@ -88,6 +99,10 @@ for minor in ["3.11", "3.12", "3.13", "3.14"]:
                 # run time:
                 f"chmod +w $OUTS/bin/python{minor}",
                 f"$TOOLS_PATCHELF --set-rpath '$ORIGIN/../lib' $OUTS/bin/python{minor}",
+                # Similarly, make pyexpat use our bundled libexpat rather than whatever version the host has installed.
+                "tar -C $OUTS -xf $SRCS_EXPAT --strip-components=3 '/usr/local/lib/libexpat.so*'",
+                f"chmod +w $OUTS/lib/python{minor}/lib-dynload/pyexpat.*.so",
+                f"$TOOLS_PATCHELF --set-rpath '$ORIGIN/../..' $OUTS/lib/python{minor}/lib-dynload/pyexpat.*.so",
                 # Manually download and install pip (and, on Python < 3.12, its dependencies, setuptools and wheel) for
                 # each interpreter - ensurepip is stripped out of Ports' python31* packages, and Ports currently
                 # contains only a single pip package for the default Python version.
