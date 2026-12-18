@@ -102,7 +102,6 @@ _coverage_version = "7.11.3"
 _coverage_tags = {
     "darwin_amd64": {
         "macosx_10_9_x86_64": [
-            ["cp310", "cp310"],
             ["cp311", "cp311"],
         ],
         "macosx_10_13_x86_64": [
@@ -117,7 +116,6 @@ _coverage_tags = {
     },
     "darwin_arm64": {
         "macosx_11_0_arm64": [
-            ["cp310", "cp310"],
             ["cp311", "cp311"],
             ["cp312", "cp312"],
             ["cp313", "cp313"],
@@ -128,7 +126,6 @@ _coverage_tags = {
     },
     "linux_amd64": {
         "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64": [
-            ["cp310", "cp310"],
             ["cp311", "cp311"],
             ["cp312", "cp312"],
             ["cp313", "cp313"],
@@ -137,10 +134,6 @@ _coverage_tags = {
             ["cp314", "cp314t"],
         ],
         "musllinux_1_2_x86_64": [
-            # The SOABI used by musl-linked Python 3.10 interpreters is "x86_64-linux-gnu", making it
-            # indistinguishable from the SOABI used by glibc-linked interpreters (and causing file name
-            # collisions for the tracer shared object in the multi-arch wheel). Because of this, we aren't
-            # able to provide native-speed tracing support for musl-linked Python 3.10 interpreters.
             ["cp311", "cp311"],
             ["cp312", "cp312"],
             ["cp313", "cp313"],
@@ -151,7 +144,6 @@ _coverage_tags = {
     },
     "linux_arm64": {
         "manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64": [
-            ["cp310", "cp310"],
             ["cp311", "cp311"],
             ["cp312", "cp312"],
             ["cp313", "cp313"],
@@ -160,11 +152,6 @@ _coverage_tags = {
             ["cp314", "cp314t"],
         ],
         "musllinux_1_2_aarch64": [
-            # The SOABI used by musl-linked Python 3.10 interpreters is "x86_64-linux-gnu", making it
-            # indistinguishable from the SOABI used by glibc-linked interpreters (and causing file name
-            # collisions for the tracer shared object in the multi-arch wheel). Because of this, we aren't
-            # able to provide native-speed tracing support for musl-linked Python 3.10 interpreters.
-            # interpreters.
             ["cp311", "cp311"],
             ["cp312", "cp312"],
             ["cp313", "cp313"],
@@ -418,12 +405,10 @@ pip_library(
 python_wheel(
     name = "debugpy",
     hashes = [
-        "c1178ae571aff42e61801a38b007af504ec8e05fde1c5c12e5a7efef21009642",  # linux_amd64, Python 3.10
         "7de0b7dfeedc504421032afba845ae2a7bcc32ddfb07dae2c3ca5442f821c344",  # linux_amd64, Python 3.11
         "88f47850a4284b88bd2bfee1f26132147d5d504e4e86c22485dfa44b97e19b4b",  # linux_amd64, Python 3.12
         "84562982dd7cf5ebebfdea667ca20a064e096099997b175fe204e86817f64eaf",  # linux_amd64, Python 3.13
         "077a7447589ee9bc1ff0cdf443566d0ecf540ac8aa7333b775ebcb8ce9f4ecad",  # linux_amd64, Python 3.14
-        "157e96ffb7f80b3ad36d808646198c90acb46fdcfd8bb1999838f0b6f2b59c64",  # darwin_amd64, Python 3.10
         "eada6042ad88fa1571b74bd5402ee8b86eded7a8f7b827849761700aff171f1b",  # darwin_amd64/darwin_arm64, Python 3.11
         "4ae3135e2089905a916909ef31922b2d733d756f66d87345b3e5e52b7a55f13d",  # darwin_amd64/darwin_arm64, Python 3.12
         "5dff4bb27027821fdfcc9e8f87309a28988231165147c31730128b1c983e282a",  # darwin_amd64/darwin_arm64, Python 3.13

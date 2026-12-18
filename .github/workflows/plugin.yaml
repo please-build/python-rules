@@ -22,7 +22,6 @@ jobs:
           - linux_amd64
           - linux_arm64
         python:
-          - '3.10'
           - '3.11'
           - '3.12'
           - '3.13'
@@ -44,7 +43,6 @@ jobs:
           - linux_amd64
           - linux_arm64
         python:
-          - '3.10'
           - '3.11'
           - '3.12'
           - '3.13'
@@ -66,7 +64,6 @@ jobs:
           - linux_amd64
           - linux_arm64
         python:
-          - '3.10'
           - '3.11'
           - '3.12'
           - '3.13'
