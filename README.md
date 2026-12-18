@@ -88,7 +88,6 @@ This plugin is compatible with the same operating systems as Please itself:
 
 and is compatible with the following Python versions:
 
-- 3.10
 - 3.11 (as of python-rules v1.7.0)
 - 3.12 (as of python-rules v1.7.0)
 - 3.13 (as of python-rules v1.8.0)
